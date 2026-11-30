@@ -1,6 +1,6 @@
 # Template file for 'linux-asahi-fairydust'
 pkgname=linux-asahi-fairydust
-version=7.2.15+20261105
+version=7.3.6+20261129
 revision=1
 short_desc="Linux kernel and modules for Apple Silicon (fairydust branch)"
 maintainer="omemoji <me@omemoji.com>"
@@ -16,9 +16,9 @@ homepage="https://asahilinux.org"
 # NOTE: this block is the head of the generated template; everything below it
 # comes from void-packages' srcpkgs/linux-asahi. Use ./gen.sh --bump to advance
 # the snapshot rather than editing _commit/version/checksum by hand.
-_commit=432e09dca5d88e145eba6ff6080cd77aa5b8ccf8
+_commit=9a061483cf323c684afd3a23aa2a98f978fdb939
 distfiles="https://github.com/AsahiLinux/linux/archive/${_commit}.tar.gz"
-checksum=@3f422423661a6b4318a946aff16b5d8f89bd3c984a9bd76adc479f63ae8882c1
+checksum=@abe642bc640cbca2643d66d2bcbd8fbd4f5e8310bbf071c62ec69b1f5b8dbab8
 
 python_version=3
 
@@ -33,6 +33,8 @@ preserve=yes
 hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
  pkgconf openssl-devel perl pahole python3 zstd
  rust rust-bindgen rust-src"
+
+build_helper="rust"
 
 _kernver=${version}-asahi-fairydust_${revision}
 triggers="kernel-hooks"
@@ -67,12 +69,12 @@ post_patch() {
 }
 
 pre_configure() {
-	# can be dropped once aarch64 is built natively
+	# Fix E0464 multiple candidates error by strictly forcing the local host rlib paths
 	vsed -i rust/Makefile \
-		-e 's|--extern proc_macro2 \\|--extern proc_macro2=$(objtree)/$(obj)/libproc_macro2.rlib \\|g' \
-		-e 's|--extern quote \\|--extern quote=$(objtree)/$(obj)/libquote.rlib \\|g' \
-		-e 's|--extern syn \\|--extern syn=$(objtree)/$(obj)/libsyn.rlib \\|g' \
-		-e 's|--extern proc_macro2 --extern quote --extern syn|--extern proc_macro2=$(objtree)/$(obj)/libproc_macro2.rlib --extern quote=$(objtree)/$(obj)/libquote.rlib --extern syn=$(objtree)/$(obj)/libsyn.rlib|g'
+		-e 's|--extern proc_macro2 \\|--extern proc_macro2=$(objtree)/$(obj)/host/libproc_macro2.rlib \\|g' \
+		-e 's|--extern quote \\|--extern quote=$(objtree)/$(obj)/host/libquote.rlib \\|g' \
+		-e 's|--extern syn \\|--extern syn=$(objtree)/$(obj)/host/libsyn.rlib \\|g' \
+		-e 's|--extern proc_macro2 --extern quote --extern syn|--extern proc_macro2=$(objtree)/$(obj)/host/libproc_macro2.rlib --extern quote=$(objtree)/$(obj)/host/libquote.rlib --extern syn=$(objtree)/$(obj)/host/libsyn.rlib|g'
 }
 
 do_configure() {

@@ -1,6 +1,6 @@
 # Template file for 'linux-asahi-fairydust'
 pkgname=linux-asahi-fairydust
-version=7.2.15+20261105
+version=7.3.6+20261129
 revision=1
 short_desc="Linux kernel and modules for Apple Silicon (fairydust branch)"
 maintainer="omemoji <me@omemoji.com>"
@@ -16,6 +16,6 @@ homepage="https://asahilinux.org"
 # NOTE: this block is the head of the generated template; everything below it
 # comes from void-packages' srcpkgs/linux-asahi. Use ./gen.sh --bump to advance
 # the snapshot rather than editing _commit/version/checksum by hand.
-_commit=432e09dca5d88e145eba6ff6080cd77aa5b8ccf8
+_commit=9a061483cf323c684afd3a23aa2a98f978fdb939
 distfiles="https://github.com/AsahiLinux/linux/archive/${_commit}.tar.gz"
-checksum=@3f422423661a6b4318a946aff16b5d8f89bd3c984a9bd76adc479f63ae8882c1
+checksum=@abe642bc640cbca2643d66d2bcbd8fbd4f5e8310bbf071c62ec69b1f5b8dbab8
