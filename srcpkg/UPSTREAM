@@ -1,3 +1,3 @@
-void-packages: 66e124d9f2f731ecd80e41fdc160685b77c252bf
-upstream-version: 7.3.7+1
-template-sha256: 804fdc07bde636ed520e0d2e118b7235c8a300e4dfc271141c4ba062f6e00340
+void-packages: cbc1476d6b8ad3c644bc09cba7cd6ced9472ba9d
+upstream-version: 7.3.8+1
+template-sha256: 22620a7536a28a9308767a9ac92c51095e1fa92d6641e0b633788e5d10854936
