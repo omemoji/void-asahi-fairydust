@@ -6,8 +6,8 @@
 # silently rots, the template is *generated*:
 #
 #   srcpkg/header.in            -> the metadata head (pkgname/version/_commit/...)
-#   upstream template, line 11+ -> everything else, with the asahi -> asahi-fairydust
-#                                  renames applied mechanically
+#   upstream template, past its -> everything else, with the asahi -> asahi-fairydust
+#   metadata head                  renames applied mechanically
 #   srcpkg/patches/*.patch      -> our genuine modifications (currently none:
 #                                  upstream carries the one fix we used to add)
 #   srcpkg/config-extra         -> kernel config answers appended to arm64-dotconfig
@@ -87,17 +87,23 @@ upstream_rev() {
 }
 
 # The head of the upstream template (metadata) is replaced wholesale by
-# header.in; the rest is reused. HEAD_LINES is where that cut happens and must
-# land exactly on the blank line preceding "python_version=3" -- verified below
-# so an upstream reshuffle fails here instead of producing a broken template.
-HEAD_LINES=10
+# header.in; the rest is reused. The cut lands on the blank line preceding
+# "python_version=3", and HEAD_LINES is the number of lines above it. It is
+# found rather than hard-coded, because upstream grows the head now and then
+# (e.g. a commented-out alternative distfiles= line); what the head may
+# contain is still checked below.
+HEAD_LINES=""
 
 check_layout() {
 	[ -f "$UT" ] || die "upstream template not found: $UT"
+	pv=$(grep -n -m1 '^python_version=3$' "$UT" | cut -d: -f1)
+	[ -n "$pv" ] ||
+		die "upstream template layout changed: no 'python_version=3' line"
+	HEAD_LINES=$((pv - 2))
+	[ "$HEAD_LINES" -ge 1 ] ||
+		die "upstream template layout changed: 'python_version=3' is on line $pv"
 	[ -n "$(sed -n "$((HEAD_LINES + 1))p" "$UT" | tr -d '[:space:]')" ] &&
-		die "upstream template layout changed: line $((HEAD_LINES + 1)) is not blank"
-	[ "$(sed -n "$((HEAD_LINES + 2))p" "$UT")" = "python_version=3" ] ||
-		die "upstream template layout changed: line $((HEAD_LINES + 2)) is not 'python_version=3'"
+		die "upstream template layout changed: line $((HEAD_LINES + 1)) (before 'python_version=3') is not blank"
 	# the head we drop must not have grown anything but metadata
 	if sed -n "1,${HEAD_LINES}p" "$UT" | grep -qv \
 		-e '^#' -e '^pkgname=' -e '^version=' -e '^revision=' -e '^short_desc=' \
